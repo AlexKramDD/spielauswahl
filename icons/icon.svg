@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#cf6340"/><stop offset="1" stop-color="#a5442a"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".38" r=".55">
+      <stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <rect width="512" height="512" fill="url(#glow)"/>
+  <g id="art" transform="translate(256 270) scale(1) translate(-256 -270)">
+    <!-- shadow -->
+    <ellipse cx="256" cy="402" rx="128" ry="14" fill="#5e2414" opacity=".28"/>
+    <!-- bow -->
+    <path d="M256 168 C214 108 150 112 160 150 C168 180 218 172 256 168Z" fill="#fbf6ec"/>
+    <path d="M256 168 C298 108 362 112 352 150 C344 180 294 172 256 168Z" fill="#f1e6d3"/>
+    <path d="M256 168 C232 140 196 136 196 152 C196 166 226 166 256 168Z" fill="#e3b04b"/>
+    <path d="M256 168 C280 140 316 136 316 152 C316 166 286 166 256 168Z" fill="#d49c38"/>
+    <!-- box body -->
+    <rect x="148" y="222" width="216" height="172" rx="18" fill="#f1e6d3"/>
+    <rect x="148" y="222" width="108" height="172" rx="18" fill="#fbf6ec"/>
+    <rect x="200" y="222" width="56" height="172" fill="#fbf6ec"/>
+    <!-- lid -->
+    <rect x="132" y="170" width="248" height="62" rx="16" fill="#fbf6ec"/>
+    <rect x="132" y="216" width="248" height="16" fill="#e9dcc5"/>
+    <!-- ribbon -->
+    <rect x="236" y="170" width="40" height="224" fill="#e3b04b"/>
+    <rect x="256" y="170" width="20" height="224" fill="#d49c38"/>
+    <!-- knot -->
+    <rect x="232" y="154" width="48" height="30" rx="12" fill="#e3b04b"/>
+    <!-- die on the box: board-game hint -->
+    <g transform="translate(300 300) rotate(-12)">
+      <rect x="-36" y="-36" width="72" height="72" rx="14" fill="#2b3a33"/>
+      <circle cx="-17" cy="-17" r="7" fill="#fbf6ec"/><circle cx="0" cy="0" r="7" fill="#fbf6ec"/><circle cx="17" cy="17" r="7" fill="#fbf6ec"/>
+    </g>
+    <!-- sparkles -->
+    <path d="M118 120 l8 20 20 8 -20 8 -8 20 -8 -20 -20 -8 20 -8z" fill="#fbf6ec" opacity=".9"/>
+    <path d="M396 92 l5 13 13 5 -13 5 -5 13 -5 -13 -13 -5 13 -5z" fill="#fbf6ec" opacity=".75"/>
+  </g>
+</svg>
