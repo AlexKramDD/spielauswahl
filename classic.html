@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Подбор настольной игры</title>
+<meta name="claude:search" content="Опросник из семи вопросов, который подбирает настольную игру в подарок ребёнку из каталога около двух тысяч игр, изданных в Германии: возраст, число игроков, время партии, бюджет в евро, интересы, опыт и формат игры. Страница выглядит как игровое поле: красная фишка идёт по клеткам к подарку, в конце три рекомендации в виде коробок с объяснением и поиском в магазине. Интерфейс на русском и немецком. Brettspiel-Berater, Geschenkfinder.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Golos+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--field:light-dark(#2b3fd6,#121853);
+--field2:light-dark(#2234be,#0c1140);
+--paper:light-dark(#ffffff,#1d2463);
+--ink:light-dark(#14163a,#eef0ff);
+--mute:light-dark(#555a86,#aeb4e6);
+--line:light-dark(#d9dcf3,#343c86);
+--sun:#ffd23f;--pawn:#ff4b3e;--on:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--field);color:var(--on);font:17px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip;min-height:100vh;
+ background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.09) 1px,transparent 0);background-size:22px 22px}
+button{font:inherit;color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(16px,3vw,36px) max(16px,4vw) 40px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font:600 15px/1 Unbounded,system-ui,sans-serif;display:flex;align-items:center;gap:10px}
+.brand svg{width:26px;height:30px}
+.lang{display:flex;border:2px solid rgba(255,255,255,.35);border-radius:999px;padding:3px}
+.lang button{border:0;background:none;border-radius:999px;min-width:48px;min-height:40px;font-weight:600;cursor:pointer;color:var(--on)}
+.lang button[aria-pressed=true]{background:var(--sun);color:#14163a}
+h1{font:800 clamp(30px,5.4vw,56px)/1.04 Unbounded,system-ui,sans-serif;margin:clamp(20px,4vw,40px) 0 12px;max-width:16ch;letter-spacing:-.01em}
+.lead{margin:0;max-width:56ch;opacity:.88}
+/* the board track */
+.track{list-style:none;margin:clamp(22px,4vw,40px) 0 clamp(18px,3vw,28px);padding:0 0 6px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:0;position:relative}
+.track::before{content:"";position:absolute;left:6%;right:6%;top:31px;height:6px;border-radius:3px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.5) 0 10px,transparent 10px 18px)}
+.track li{display:flex;flex-direction:column;align-items:center;gap:8px;position:relative}
+.sq{width:clamp(44px,7vw,66px);aspect-ratio:1;border-radius:12px;border:3px solid rgba(255,255,255,.55);background:var(--field2);display:grid;place-items:center;cursor:default;padding:0;position:relative}
+.sq.done{background:var(--sun);border-color:var(--sun);cursor:pointer}
+.sq.now{background:#fff;border-color:#fff}
+.sq svg{width:62%;height:auto}
+.sq .tick{width:40%}
+.track small{font-size:13px;opacity:.85;text-align:center;line-height:1.2}
+.track li.now small{opacity:1;font-weight:600}
+@media(max-width:620px){.track small{display:none}.track::before{top:22px}}
+main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(16px,3vw,28px);align-items:start}
+.card{background:var(--paper);color:var(--ink);border-radius:20px;padding:clamp(20px,3.4vw,36px);box-shadow:0 10px 0 var(--field2)}
+.count{font-size:14px;color:var(--mute);margin:0 0 6px}
+h2{font:600 clamp(22px,3vw,30px)/1.15 Unbounded,system-ui,sans-serif;margin:0 0 8px}
+h2:focus{outline:none}
+.hint{color:var(--mute);margin:0 0 20px;font-size:16px}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.opts.sm{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
+.opt{border:2px solid var(--line);background:transparent;border-radius:10px;min-height:56px;padding:10px 14px;text-align:left;cursor:pointer;font-weight:500;color:var(--ink)}
+.opt small{display:block;font-weight:400;color:var(--mute);font-size:14px}
+.opt:hover{border-color:var(--ink)}
+.opt[aria-pressed=true]{border-color:var(--ink);background:var(--sun);color:#14163a}
+.opt[aria-pressed=true] small{color:#3b3e66}
+:focus-visible{outline:3px solid var(--pawn);outline-offset:2px}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:24px;flex-wrap:wrap}
+.btn{border:0;border-radius:12px;min-height:50px;padding:0 26px;font-weight:600;cursor:pointer;background:var(--pawn);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn:disabled{opacity:.35;cursor:default}
+/* answers pad */
+.pad{color:var(--on);padding:4px 0}
+.pad h3{font:600 17px/1.2 Unbounded,system-ui,sans-serif;margin:0 0 10px}
+.sum{list-style:none;margin:0;padding:0}
+.sum li{border-top:1px solid rgba(255,255,255,.22)}
+.sum button{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;gap:12px;width:100%;padding:9px 0;cursor:pointer;font-size:15px}
+.sum button:focus-visible{outline:3px solid var(--sun)}
+.sum button:disabled{cursor:default}
+.sum span:first-child{opacity:.75}
+.sum span:last-child{font-weight:600;text-align:right}
+.sum li.empty span:last-child{opacity:.5;font-weight:400}
+/* results */
+.results{display:grid;gap:26px}
+.res{display:grid;grid-template-columns:128px minmax(0,1fr);gap:20px;align-items:start}
+.res+.res{border-top:2px dashed var(--line);padding-top:24px}
+.box{width:128px;aspect-ratio:4/5;margin:0;display:grid;place-items:center;padding:8px;box-sizing:border-box;background:#fff;border-radius:10px;box-shadow:0 2px 0 rgba(20,22,58,.18)}.box img{max-width:100%;max-height:100%;object-fit:contain;display:block}.box.lo img{width:72px;max-width:72px}.box.none{background:light-dark(#eef0fb,#232a66) radial-gradient(circle,light-dark(#b9c1ee,#4b56a8) 0 5px,transparent 6px) center/26px 26px;box-shadow:none;border:2px dashed var(--line)}
+.rank{font-size:14px;color:var(--mute);margin:0}
+.res h3{margin:2px 0 2px;font:600 22px/1.2 Unbounded,system-ui,sans-serif}
+.orig{color:var(--mute);font-size:14px;margin:0 0 10px}
+.facts{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;padding:0;list-style:none}
+.facts li{border:1.5px solid var(--line);border-radius:999px;padding:2px 10px;font-size:14px}
+.facts li.hl{background:var(--sun);border-color:var(--sun);color:#14163a}
+.res p{margin:0 0 8px}
+.why{margin:0 0 10px;padding-left:20px}
+.warn{color:light-dark(#c62d22,#ff8a80);font-size:15px}
+.res a{color:light-dark(#2b3fd6,#9fb0ff);font-weight:600}
+.more summary{cursor:pointer;font-weight:600;min-height:48px;display:flex;align-items:center;margin-top:18px}
+footer{margin-top:clamp(28px,5vw,48px);padding-top:22px;border-top:2px dashed rgba(255,255,255,.35)}
+footer h3{font:600 17px/1.2 Unbounded,system-ui,sans-serif;margin:0 0 14px}
+.stats{display:grid;grid-template-columns:1.1fr repeat(3,minmax(0,1fr));gap:10px}
+.stat{border:2px solid rgba(255,255,255,.28);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;background:rgba(255,255,255,.04)}
+.stat b{font:800 clamp(24px,3vw,32px)/1 Unbounded,system-ui,sans-serif;color:var(--sun);letter-spacing:-.01em}
+.stat span{font-size:14px;line-height:1.35;opacity:.9}
+.stat.all{background:var(--sun);border-color:var(--sun);color:#14163a}.stat.all b{color:#14163a}.stat.all span{opacity:1;font-weight:600}
+.fnote{font-size:14px;opacity:.75;margin:14px 0 0;max-width:78ch}
+@media(max-width:860px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.stats{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.res{grid-template-columns:78px minmax(0,1fr);gap:14px}.box{width:78px;padding:5px}.box.lo img{width:56px}}
+@media(prefers-reduced-motion:no-preference){.sq.now svg{animation:hop .5s ease-out}@keyframes hop{0%{transform:translateY(-14px)}60%{transform:translateY(2px)}100%{transform:none}}}
+</style>
+<link rel="stylesheet" href="./premium.css">
+</head>
+<body>
+<div class="wrap">
+<div class="top">
+  <div class="brand"><svg viewBox="0 0 26 30" aria-hidden="true"><path d="M3 29c0-6 3-10 7-12-3-2-4-4-4-7a7 7 0 0 1 14 0c0 3-1 5-4 7 4 2 7 6 7 12z" fill="#ff4b3e"/></svg><span id="brand">Подбор игры в подарок</span></div>
+  <div class="lang" role="group" aria-label="Язык / Sprache">
+    <button id="l-ru" aria-pressed="true">RU</button>
+    <button id="l-de" aria-pressed="false">DE</button>
+  </div>
+</div>
+<h1 id="title">Какую настольную игру подарить?</h1>
+<p class="lead" id="lead">Семь вопросов, и фишка дойдёт до подарка.</p>
+<ol class="track" id="track"></ol>
+<main>
+  <section class="card" id="panel" aria-live="polite"></section>
+  <aside class="pad">
+    <h3 id="sumh">Ваши ответы</h3>
+    <ul class="sum" id="sum"></ul>
+  </aside>
+</main>
+<footer id="foot"></footer>
+</div>
+<script>
+{
+const AGES=[3,4,5,6,7,8,9,10,11,12,13,14];
+const ru=n=>n+(n%10===1&&n!==11?' год':[2,3,4].includes(n%10)&&![12,13,14].includes(n)?' года':' лет');
+const T={
+ru:{brand:'Подбор игры в подарок',short:['Возраст','Игроки','Время','Бюджет','Интересы','Опыт','Формат','Подарок'],title:'Какую настольную игру подарить?',lead:'Семь коротких вопросов, и фишка дойдёт до подарка: три игры из {n}, изданных в Германии.',
+q:'Вопрос',of:'из',back:'Назад',next:'Дальше',show:'Показать игры',sumh:'Ваши ответы',none:'не выбрано',
+resT:'Наши три рекомендации',resLead:'Подобрано по вашим ответам. Цены ориентировочные, в немецких магазинах.',
+restart:'Начать заново',load:'Загружаем каталог игр…',edit:'Изменить ответы',more:'Ещё три варианта',place:['Лучшее совпадение','Второй вариант','Третий вариант'],
+from:'от {n} лет',pl:'{a}–{b} игроков',pl1:'{a} игрока',instock:'в наличии в Milan-Spiele',buy:'Купить в Milan-Spiele',eurx:'≈{a}–{b} € (оценка)',ru:'есть на русском',min:'{a}–{b} мин',min1:'{a} мин',eur:'{a}–{b} €',find:'Найти в магазине',coop:'играют командой',
+r:{age:'По возрасту в самый раз: игра для детей {g} лет.',time:'Партия {t} минут, укладывается в ваше время.',int:'Совпадает с интересами: {t}.',
+coop:'Играют одной командой против игры, никто не проигрывает в одиночку.',comp:'Соревновательная, как вы и хотели.',
+c1:'Правила простые, объяснить можно за пять минут.',c2:'Средней сложности: есть над чем подумать, но без перегруза.',c3:'Глубокая игра для тех, кто уже любит настолки.',
+budget:'Укладывается в бюджет.'},
+w:{price:'Может выйти дороже бюджета ({p} €).',time:'Партия может быть дольше, чем вы хотели (до {n} мин).',pl:'Рассчитана на {a}–{b} игроков.',young:'Может показаться слишком детской для этого возраста.',old:'Обычно в неё играют дети постарше, может понадобиться помощь взрослого.',hard:'Сложнее, чем обычно нужно новичку.',easy:'Опытному игроку может показаться простоватой.',lang:'Нужно уметь читать и писать по-немецки (или купить издание на русском).'},
+fh:'О каталоге',ft:'игр в каталоге',fm:'с ценой и наличием в Milan-Spiele.de на {d}',fs:'новинок 2020–2026 с премии Spiel des Jahres: номинанты и рекомендации жюри',fb:'из открытой базы BoardGameGeek: игры немецких издателей и самые популярные игры по оценкам игроков',fn:'Если точная цена неизвестна, показываем диапазон с пометкой «оценка». Названия из BoardGameGeek иногда на английском.',
+Q:[
+{k:'age',t:'Сколько лет ребёнку?',h:'Покажем только игры, которые издатель рекомендует для этого возраста.',small:1,o:AGES.map(n=>[n===14?'14 и старше':ru(n)])},
+{k:'players',t:'Сколько человек обычно будет играть?',h:'Считайте вместе с родителями, братьями и сёстрами.',o:[['Один','сам с собой'],['Двое'],['3–4'],['5 и больше','большая компания']]},
+{k:'time',t:'Сколько времени готовы уделить одной партии?',h:'',o:[['До 15 минут'],['До 30 минут'],['До часа'],['Сколько угодно']]},
+{k:'budget',t:'Какой бюджет на подарок?',h:'',o:[['До 15 €'],['До 25 €'],['До 40 €'],['До 60 €'],['Не важно']]},
+{k:'int',t:'Что ребёнку интересно?',h:'Можно выбрать до трёх или пропустить.',multi:1,o:[['Животные и природа'],['Драконы, магия, сказки'],['Приключения'],['Космос'],['Стратегия и тактика'],['Весёлая компания'],['Головоломки и логика'],['Фантазия и слова'],['Поезда, самолёты, гонки'],['Детективы и загадки'],['Ловкость и скорость']]},
+{k:'exp',t:'Насколько ребёнок знаком с настольными играми?',h:'',o:[['Почти не играл','или знает только «Уно»'],['Иногда играет','простые семейные игры'],['Очень любит','готов к сложным правилам']]},
+{k:'mode',t:'Какой формат игры лучше?',h:'Если ребёнок тяжело переживает проигрыш, выбирайте игру командой.',o:[['Соревнование'],['Все вместе одной командой'],['Не важно']]}]},
+de:{brand:'Geschenk-Spielefinder',short:['Alter','Spieler','Dauer','Budget','Interessen','Erfahrung','Spielform','Geschenk'],title:'Welches Brettspiel verschenken?',lead:'Sieben kurze Fragen, dann erreicht die Spielfigur das Geschenk: drei aus {n} Spielen, die in Deutschland erschienen sind.',
+q:'Frage',of:'von',back:'Zurück',next:'Weiter',show:'Spiele anzeigen',sumh:'Ihre Antworten',none:'nicht gewählt',
+resT:'Unsere drei Empfehlungen',resLead:'Passend zu Ihren Antworten. Preise sind Richtwerte im deutschen Handel.',
+restart:'Neu starten',load:'Spielekatalog wird geladen…',edit:'Antworten ändern',more:'Drei weitere Vorschläge',place:['Beste Übereinstimmung','Zweiter Vorschlag','Dritter Vorschlag'],
+from:'ab {n} Jahren',pl:'{a}–{b} Spieler',pl1:'{a} Spieler',instock:'bei Milan-Spiele vorrätig',buy:'Bei Milan-Spiele kaufen',eurx:'≈{a}–{b} € (geschätzt)',ru:'auch auf Russisch',min:'{a}–{b} Min.',min1:'{a} Min.',eur:'{a}–{b} €',find:'Im Shop suchen',coop:'kooperativ',
+r:{age:'Altersgerecht: ideal für Kinder von {g} Jahren.',time:'Eine Partie dauert {t} Minuten und passt in Ihren Zeitrahmen.',int:'Passt zu den Interessen: {t}.',
+coop:'Alle spielen gemeinsam gegen das Spiel, niemand verliert allein.',comp:'Ein Wettkampfspiel, wie gewünscht.',
+c1:'Einfache Regeln, in fünf Minuten erklärt.',c2:'Mittlere Komplexität: genug zum Nachdenken, ohne zu überfordern.',c3:'Ein tiefes Spiel für alle, die Brettspiele schon lieben.',
+budget:'Liegt im Budget.'},
+w:{price:'Kann über dem Budget liegen ({p} €).',time:'Kann länger dauern als gewünscht (bis {n} Min.).',pl:'Ausgelegt für {a}–{b} Spieler.',young:'Könnte für dieses Alter zu kindlich wirken.',old:'Wird meist von älteren Kindern gespielt, eventuell mit Hilfe der Eltern.',hard:'Anspruchsvoller als für Einsteiger üblich.',easy:'Für erfahrene Spieler eventuell zu einfach.',lang:'Erfordert sicheres Lesen und Schreiben.'},
+fh:'Über den Katalog',ft:'Spiele im Katalog',fm:'mit Preis und Verfügbarkeit bei Milan-Spiele.de, Stand {d}',fs:'Neuheiten 2020–2026 vom Spiel des Jahres: Nominierungen und Empfehlungslisten',fb:'aus der offenen BoardGameGeek-Datenbank: Spiele deutscher Verlage und die beliebtesten Spiele nach Bewertungen',fn:'Ist der genaue Preis unbekannt, zeigen wir eine Spanne mit dem Hinweis „Schätzung“. Namen aus BoardGameGeek sind teils englisch.',
+Q:[
+{k:'age',t:'Wie alt ist das Kind?',h:'Wir zeigen nur Spiele, die der Verlag für dieses Alter empfiehlt.',small:1,o:AGES.map(n=>[n===14?'14 und älter':n+' Jahre'])},
+{k:'players',t:'Wie viele Personen spielen meistens mit?',h:'Eltern und Geschwister mitzählen.',o:[['Allein','solo'],['Zu zweit'],['3–4'],['5 oder mehr','große Runde']]},
+{k:'time',t:'Wie lange darf eine Partie dauern?',h:'',o:[['Bis 15 Minuten'],['Bis 30 Minuten'],['Bis eine Stunde'],['Beliebig lange']]},
+{k:'budget',t:'Wie hoch ist das Budget?',h:'',o:[['Bis 15 €'],['Bis 25 €'],['Bis 40 €'],['Bis 60 €'],['Egal']]},
+{k:'int',t:'Wofür interessiert sich das Kind?',h:'Bis zu drei auswählen oder überspringen.',multi:1,o:[['Tiere und Natur'],['Drachen, Magie, Märchen'],['Abenteuer'],['Weltraum'],['Strategie und Taktik'],['Lustige Runde'],['Rätsel und Logik'],['Fantasie und Wörter'],['Züge, Flugzeuge, Rennen'],['Detektive und Geheimnisse'],['Geschick und Tempo']]},
+{k:'exp',t:'Wie viel Spielerfahrung hat das Kind?',h:'',o:[['Kaum','oder kennt nur UNO'],['Spielt ab und zu','einfache Familienspiele'],['Spielt sehr gern','auch komplexe Regeln']]},
+{k:'mode',t:'Welche Spielform passt besser?',h:'Wenn das Kind schlecht verlieren kann, eher ein kooperatives Spiel.',o:[['Gegeneinander'],['Alle zusammen als Team'],['Egal']]}]}};
+
+const TIME=[15,30,60,999],BUD=[15,25,40,60,999],INT=['animals','fantasy','adventure','space','tactics','party','logic','creative','travel','mystery','dexterity'];
+const GRP=['3-5','6-8','9-12','13+'],COLS=['#2456d6','#e5402f','#2a9d8f','#7a3fbf','#e08a2c','#c2366e','#3a8f4a','#1f6f9f','#b4521e','#5a4bd1'];
+let G=[];
+const UPD='2026-12-15';
+
+let L='ru',st={step:0,a:{int:[]}};
+try{const s=JSON.parse(localStorage.getItem('bg-gift2')||'null');if(s){L=s.L||L;st=s.st||st}}catch(e){}
+if(window.claude?.hot?.data?.st){st=window.claude.hot.data.st;L=window.claude.hot.data.L||L}
+window.claude?.hot?.snapshot?.(()=>({st,L}));
+const save=()=>{try{localStorage.setItem('bg-gift2',JSON.stringify({L,st}))}catch(e){}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function footRender(T_){const F=$('#foot');if(!F)return;F.textContent='';if(!G.length)return;
+  const nf=n=>n.toLocaleString(L==='ru'?'ru-RU':'de-DE'),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+  const m=G.filter(g=>g.shop).length,s=G.filter(g=>!g.shop&&g.sdj).length,b=G.length-m-s;
+  F.append(el('h3','',T_.fh));const row=el('div','stats');
+  [[G.length,T_.ft,'all'],[m,f(T_.fm,{d:UPD.split('-').reverse().join('.')}),''],[s,T_.fs,''],[b,T_.fb,'']].forEach(([n,t,c])=>{const d=el('div','stat'+(c?' '+c:''));d.append(el('b','',nf(n)),el('span','',t));row.append(d)});
+  F.append(row,el('p','fnote',T_.fn))}
+const f=(s,o)=>s.replace(/\{(\w+)\}/g,(_,k)=>o[k]);
+const t=()=>T[L];
+const grpOf=a=>a<=5?0:a<=8?1:a<=12?2:3;
+const range=(a,b,one,two)=>a===b?f(one,{a}):f(two,{a,b});
+
+function score(g){
+  const a=st.a,age=AGES[a.age],T_=t(),why=[],warn=[];let s=0;
+  if(g.a>age)return null;                       // hard filter: age from the box
+  const d=grpOf(age)-GRP.indexOf(g.grp);          // rank by recommended age group
+  if(d===0)s+=3;else if(d>0){s-=2.5*d;if(d>=2||age>=13&&d>=1)warn.push(T_.w.young)}else{s-=1;warn.push(T_.w.old)}
+  const [p0,p1]=g.p,p=a.players,pOk=p===0?p0<=1:p===1?p0<=2&&p1>=2:p===2?p0<=3&&p1>=4:p1>=5;
+  if(!pOk){s-=7;warn.push(f(T_.w.pl,{a:p0,b:p1}))}
+  const tl=TIME[a.time];
+  const [t0,t1]=g.t;if(t0>tl){s-=6;warn.push(f(T_.w.time,{n:t1}))}else if(t1>tl){s-=1.5;warn.push(f(T_.w.time,{n:t1}))}
+  const b=BUD[a.budget];
+  const [e0,e1]=g.e;if(e0>b){s-=e0<=b*1.15?3:8;warn.push(f(T_.w.price,{p:e0===e1?e0:e0+'–'+e1}))}else if(e1>b){s-=.5}
+  const hit=(a.int||[]).map(i=>INT[i]).filter(x=>g.tg.includes(x));
+  s+=hit.length*3;
+  const want=[1,1.6,2.6][a.exp],dc=g.cx-want;
+  if(dc>.5){s-=dc*2.5;if(a.exp===0)warn.push(T_.w.hard)}
+  if(dc<-1){s-=1;warn.push(T_.w.easy)}
+  if(a.mode===1)s+=g.c?3:-1.5;
+  if(a.mode===0&&g.c)s-=1;
+  if(g.w){if(age<9)s-=3;warn.push(T_.w.lang)}
+  if(g.aw)s+=.5;
+  s+=g.pop*.9+(g.k?.8:0);
+  if(L==='ru'&&g.ru)s+=.3;
+  if(g.av===1)s+=.7;else if(g.av===-1)s-=.8;
+  const r=T_.r;
+  if(hit.length)why.push(f(r.int,{t:hit.map(x=>T_.Q[4].o[INT.indexOf(x)][0]).map(x=>L==='ru'?x.toLowerCase():x).join(', ')}));
+  if(a.mode===1&&g.c)why.push(r.coop);else if(a.mode===0&&!g.c)why.push(r.comp);
+  if(d===0)why.push(f(r.age,{g:g.grp.replace('-','–')}));
+  why.push(r['c'+g.cx]);
+  if(t1<=tl)why.push(f(r.time,{t:t0===t1?t0:t0+'–'+t1}));
+  if(e1<=b&&b<999)why.push(r.budget);
+  return {g,s,why:why.slice(0,3),warn:[...new Set(warn)]};
+}
+
+function sumHTML(){
+  return t().Q.map((q,i)=>{const v=st.a[q.k],multi=q.k==='int',empty=multi?!(v||[]).length:v==null;
+    const txt=empty?t().none:multi?v.map(j=>q.o[j][0]).join(', '):q.o[v][0];
+    const can=i<st.step||st.step>=t().Q.length;
+    return `<li class="${empty?'empty':''}"><button data-s="${i}" ${can?'':'disabled'}><span>${esc(T[L].short[i])}</span><span>${esc(txt)}</span></button></li>`}).join('');
+}
+const PAWN='<svg viewBox="0 0 26 30" aria-hidden="true"><path d="M3 29c0-6 3-10 7-12-3-2-4-4-4-7a7 7 0 0 1 14 0c0 3-1 5-4 7 4 2 7 6 7 12z" fill="#ff4b3e"/><circle cx="10.5" cy="8" r="2" fill="#fff" opacity=".7"/></svg>';
+const GIFT='<svg viewBox="0 0 30 30" aria-hidden="true"><rect x="3" y="12" width="24" height="16" rx="2" fill="#ff4b3e"/><rect x="1" y="8" width="28" height="6" rx="2" fill="#ff6b5f"/><rect x="13" y="8" width="4" height="20" fill="#ffd23f"/><path d="M15 8c-4-6-10-5-8-1 1 2 5 1 8 1zm0 0c4-6 10-5 8-1-1 2-5 1-8 1z" fill="#ffd23f"/></svg>';
+const TICK='<svg class="tick" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10l5 5 9-10" fill="none" stroke="#14163a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function trackHTML(){
+  const n=t().Q.length;
+  return t().short.map((lb,i)=>{const done=i<st.step,now=i===Math.min(st.step,n),last=i===n;
+    const inner=now?PAWN:last?GIFT:done?TICK:'';
+    return `<li class="${now?'now':''}"><button class="sq ${done?'done':''} ${now?'now':''}" data-s="${i}" ${done&&!last?'':'tabindex="-1"'} aria-label="${esc(lb)}" ${now?'aria-current="step"':''}>${inner}</button><small>${esc(lb)}</small></li>`}).join('');
+}
+/* Box photos: the offline file reads img/<key>.webp; the web version loads them in packs (imgpack/pNN.json, key -> data URL). */
+let OFFLINE=false;const PK={},NP=97;
+function bk(k){let h=5381;for(const c of k)h=(h*33+c.charCodeAt(0))>>>0;return h%NP}
+function fillImgs(){document.querySelectorAll('img[data-im]:not([src])').forEach(async im=>{const k=im.dataset.im,b=bk(k);
+  try{PK[b]=PK[b]||fetch('imgpack/p'+String(b).padStart(2,'0')+'.json').then(r=>{if(!r.ok)throw 0;return r.json()});const d=(await PK[b])[k];if(!d)throw 0;im.src=d}
+  catch(e){delete PK[b];im.onerror&&im.onerror()}})}
+function box(g,i){
+  if(g.im)return `<figure class="box${g.im[0]==='b'?' lo':''}"><img ${OFFLINE?'src="img/':'data-im="'}${esc(g.im)}" alt="${esc(g.n)}" loading="lazy" decoding="async" onerror="this.parentNode.classList.add('none');this.remove()"></figure>`;
+  return `<figure class="box none" aria-hidden="true"></figure>`;
+}
+
+function card(x,i){
+  const g=x.g,T_=t();
+  const facts=[f(T_.from,{n:g.a}),range(g.p[0],g.p[1],T_.pl1,T_.pl),range(g.t[0],g.t[1],T_.min1,T_.min),(g.e[0]===g.e[1]&&!g.pe?g.e[0]+' €':f(g.pe?T_.eurx:T_.eur,{a:g.e[0],b:g.e[1]}))];
+  if(g.av===1)facts.push('★'+T_.instock);
+  if(g.c)facts.push(T_.coop);
+  if(g.ru)facts.push('★'+T_.ru);
+  if(g.aw)facts.push(L==='de'?g.aw.replace('номинант','Nominiert:'):g.aw.replace('Nominiert:','номинант').replace('Empfehlungsliste','рекомендация жюри').replace('Sonderpreis','спецприз жюри'));
+  const nm=g.n,sub=[g.o&&g.o!==nm&&!nm.startsWith(g.o)?g.o:'',g.pub,g.y?String(g.y):''].filter(Boolean).join(' · ');
+  return `<article class="res">${box(g,G.indexOf(g))}<div>${i<3?`<p class="rank">${esc(T_.place[i])}</p>`:''}<h3>${esc(nm)}</h3>${sub?`<p class="orig">${esc(sub)}</p>`:''}
+  <ul class="facts">${facts.map(x=>x[0]==='★'?`<li class="hl">${esc(x.slice(1))}</li>`:`<li>${esc(x)}</li>`).join('')}</ul>
+  <p>${esc(L==='ru'?g.bru:g.bde)}</p>
+  <ul class="why">${x.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>
+  ${x.warn.length?`<p class="warn">${esc(x.warn.join(' '))}</p>`:''}
+  ${g.u&&/^https:\/\/www\.milan-spiele\.de\//.test(g.u)?`<a href="${esc(g.u)}" target="_blank" rel="noopener">${esc(T_.buy)}</a> · `:''}<a href="https://www.google.de/search?tbm=shop&q=${encodeURIComponent(nm+' Spiel')}" target="_blank" rel="noopener">${esc(T_.find)}</a></div></article>`;
+}
+
+function render(focus){
+  const T_=t(),Q=T_.Q;
+  document.documentElement.lang=L;
+  document.title=L==='ru'?'Подбор настольной игры':'Brettspiel-Finder';
+  $('#title').textContent=T_.title;$('#brand').textContent=T_.brand;$('#track').innerHTML=trackHTML();$('#lead').textContent=f(T_.lead,{n:G.length?G.length.toLocaleString(L):'2000'});$('#sumh').textContent=T_.sumh;
+  footRender(T_);
+  $('#l-ru').setAttribute('aria-pressed',L==='ru');$('#l-de').setAttribute('aria-pressed',L==='de');
+  $('#sum').innerHTML=sumHTML();
+  document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const i=+b.dataset.s;if(i<st.step||st.step>=Q.length&&i<Q.length){st.step=i;go()}});
+  const P=$('#panel');
+  if(st.step>=Q.length){
+    if(!G.length){P.innerHTML=`<h2 tabindex="-1">${esc(T_.load)}</h2><p class="hint" id="prog"></p>`;return}
+    const list=G.map(score).filter(Boolean).sort((a,b)=>b.s-a.s);
+    P.innerHTML=`<h2 tabindex="-1">${esc(T_.resT)}</h2><p class="hint">${esc(T_.resLead)}</p>
+    <div class="results">${list.slice(0,3).map(card).join('')}</div>
+    <details class="more"><summary>${esc(T_.more)}</summary><div class="results">${list.slice(3,6).map(x=>card(x,9)).join('')}</div></details>
+    <div class="nav"><button class="btn ghost" id="edit">${esc(T_.edit)}</button><button class="btn" id="restart">${esc(T_.restart)}</button></div>`;
+    $('#edit').onclick=()=>{st.step=0;go()};
+    $('#restart').onclick=()=>{st={step:0,a:{int:[]}};go()};
+  }else{
+    const q=Q[st.step],v=st.a[q.k],ok=q.multi||v!=null;
+    P.innerHTML=`<div class="steps">${Q.map((_,i)=>`<i class="${i<=st.step?'on':''}"></i>`).join('')}</div>
+    <p class="count">${T_.q} ${st.step+1} ${T_.of} ${Q.length}</p>
+    <h2 id="qh" tabindex="-1">${esc(q.t)}</h2><p class="hint">${esc(q.h)}</p>
+    <div class="opts${q.small?' sm':''}" role="group" aria-labelledby="qh">${q.o.map((o,i)=>{const on=q.multi?(v||[]).includes(i):v===i;
+      return `<button class="opt" id="o-${q.k}-${i}" data-i="${i}" aria-pressed="${on}">${esc(o[0])}${o[1]?`<small>${esc(o[1])}</small>`:''}</button>`}).join('')}</div>
+    <div class="nav"><button class="btn ghost" id="back" ${st.step?'':'disabled'}>${esc(T_.back)}</button>
+    <button class="btn" id="next" ${ok?'':'disabled'}>${esc(st.step===Q.length-1?T_.show:T_.next)}</button></div>`;
+    P.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;
+      if(q.multi){let a=st.a.int||[];a=a.includes(i)?a.filter(x=>x!==i):a.length<3?[...a,i]:[...a.slice(1),i];st.a.int=a;go(1,b.id)}
+      else{st.a[q.k]=i;st.step++;go()}});
+    $('#back').onclick=()=>{st.step--;go()};
+    $('#next').onclick=()=>{st.step++;go()};
+  }
+  fillImgs();
+  if(focus)($('#'+focus)||{}).focus?.();
+}
+function go(keep,id){save();render(keep?id:null);if(!keep)$('#panel h2')?.focus({preventScroll:true})}
+$('#l-ru').onclick=()=>{L='ru';go(1,'l-ru')};
+$('#l-de').onclick=()=>{L='de';go(1,'l-de')};
+render();
+(async()=>{try{const r=await fetch('games.json');if(!r.ok)throw 0;const rd=r.body.getReader();let n=0,parts=[];
+for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;const pr=$('#prog');if(pr)pr.textContent=Math.round(n/1024)+' KB'}
+G=JSON.parse(new TextDecoder().decode(await new Blob(parts).arrayBuffer()));render()}catch(e){const P=$('#panel');P&&(P.innerHTML='<p class="warn">Каталог не загрузился. Обновите страницу. / Katalog konnte nicht geladen werden.</p>')}})();
+}
+</script>
+</body>
+</html>
