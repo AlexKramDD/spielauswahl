@@ -88,7 +88,16 @@ h2:focus{outline:none}
 .warn{color:light-dark(#c62d22,#ff8a80);font-size:15px}
 .res a{color:light-dark(#2b3fd6,#9fb0ff);font-weight:600}
 .more summary{cursor:pointer;font-weight:600;min-height:48px;display:flex;align-items:center;margin-top:18px}
-footer{font-size:14px;margin-top:28px;opacity:.8;max-width:78ch}
+footer{margin-top:clamp(28px,5vw,48px);padding-top:22px;border-top:2px dashed rgba(255,255,255,.35)}
+footer h3{font:600 17px/1.2 Unbounded,system-ui,sans-serif;margin:0 0 14px}
+.stats{display:grid;grid-template-columns:1.1fr repeat(3,minmax(0,1fr));gap:10px}
+.stat{border:2px solid rgba(255,255,255,.28);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;background:rgba(255,255,255,.04)}
+.stat b{font:800 clamp(24px,3vw,32px)/1 Unbounded,system-ui,sans-serif;color:var(--sun);letter-spacing:-.01em}
+.stat span{font-size:14px;line-height:1.35;opacity:.9}
+.stat.all{background:var(--sun);border-color:var(--sun);color:#14163a}.stat.all b{color:#14163a}.stat.all span{opacity:1;font-weight:600}
+.fnote{font-size:14px;opacity:.75;margin:14px 0 0;max-width:78ch}
+@media(max-width:860px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.stats{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:480px){.res{grid-template-columns:78px minmax(0,1fr);gap:14px}.box{width:78px;padding:5px}.box.lo img{width:56px}}
 @media(prefers-reduced-motion:no-preference){.sq.now svg{animation:hop .5s ease-out}@keyframes hop{0%{transform:translateY(-14px)}60%{transform:translateY(2px)}100%{transform:none}}}
@@ -130,7 +139,7 @@ coop:'Играют одной командой против игры, никто
 c1:'Правила простые, объяснить можно за пять минут.',c2:'Средней сложности: есть над чем подумать, но без перегруза.',c3:'Глубокая игра для тех, кто уже любит настолки.',
 budget:'Укладывается в бюджет.'},
 w:{price:'Может выйти дороже бюджета ({p} €).',time:'Партия может быть дольше, чем вы хотели (до {n} мин).',pl:'Рассчитана на {a}–{b} игроков.',young:'Может показаться слишком детской для этого возраста.',old:'Обычно в неё играют дети постарше, может понадобиться помощь взрослого.',hard:'Сложнее, чем обычно нужно новичку.',easy:'Опытному игроку может показаться простоватой.',lang:'Нужно уметь читать и писать по-немецки (или купить издание на русском).'},
-foot:'Каталог: {n} игр. {k} отобраны вручную, с ценами из немецких магазинов ({d}). {s} новинок 2020–2026 взяты с сайта премии Spiel des Jahres (номинанты и рекомендации жюри). {m} игр из ассортимента магазина Milan-Spiele.de, с ценой и наличием на {d}. Остальные из открытой базы BoardGameGeek (данные на январь 2022, игры с немецким издателем), названия там часто английские. Где цена неизвестна, она помечена как оценка.',
+fh:'О каталоге',ft:'игр в каталоге',fm:'с ценой и наличием в Milan-Spiele.de на {d}',fs:'новинок 2020–2026 с премии Spiel des Jahres: номинанты и рекомендации жюри',fb:'из открытой базы BoardGameGeek: игры немецких издателей и самые популярные игры по оценкам игроков',fn:'Если точная цена неизвестна, показываем диапазон с пометкой «оценка». Названия из BoardGameGeek иногда на английском.',
 Q:[
 {k:'age',t:'Сколько лет ребёнку?',h:'Покажем только игры, которые издатель рекомендует для этого возраста.',small:1,o:AGES.map(n=>[n===14?'14 и старше':ru(n)])},
 {k:'players',t:'Сколько человек обычно будет играть?',h:'Считайте вместе с родителями, братьями и сёстрами.',o:[['Один','сам с собой'],['Двое'],['3–4'],['5 и больше','большая компания']]},
@@ -149,7 +158,7 @@ coop:'Alle spielen gemeinsam gegen das Spiel, niemand verliert allein.',comp:'Ei
 c1:'Einfache Regeln, in fünf Minuten erklärt.',c2:'Mittlere Komplexität: genug zum Nachdenken, ohne zu überfordern.',c3:'Ein tiefes Spiel für alle, die Brettspiele schon lieben.',
 budget:'Liegt im Budget.'},
 w:{price:'Kann über dem Budget liegen ({p} €).',time:'Kann länger dauern als gewünscht (bis {n} Min.).',pl:'Ausgelegt für {a}–{b} Spieler.',young:'Könnte für dieses Alter zu kindlich wirken.',old:'Wird meist von älteren Kindern gespielt, eventuell mit Hilfe der Eltern.',hard:'Anspruchsvoller als für Einsteiger üblich.',easy:'Für erfahrene Spieler eventuell zu einfach.',lang:'Erfordert sicheres Lesen und Schreiben.'},
-foot:'Katalog: {n} Spiele. {k} handverlesen, mit Preisen aus deutschen Shops ({d}). {s} Neuheiten 2020–2026 von der Website des Spiel des Jahres (Nominierungen und Empfehlungslisten). {m} Spiele aus dem Sortiment von Milan-Spiele.de, mit Preis und Verfügbarkeit vom {d}. Der Rest aus der offenen BoardGameGeek-Datenbank (Stand Januar 2022, Spiele mit deutschem Verlag), Namen oft auf Englisch. Unbekannte Preise sind als Schätzung markiert.',
+fh:'Über den Katalog',ft:'Spiele im Katalog',fm:'mit Preis und Verfügbarkeit bei Milan-Spiele.de, Stand {d}',fs:'Neuheiten 2020–2026 vom Spiel des Jahres: Nominierungen und Empfehlungslisten',fb:'aus der offenen BoardGameGeek-Datenbank: Spiele deutscher Verlage und die beliebtesten Spiele nach Bewertungen',fn:'Ist der genaue Preis unbekannt, zeigen wir eine Spanne mit dem Hinweis „Schätzung“. Namen aus BoardGameGeek sind teils englisch.',
 Q:[
 {k:'age',t:'Wie alt ist das Kind?',h:'Wir zeigen nur Spiele, die der Verlag für dieses Alter empfiehlt.',small:1,o:AGES.map(n=>[n===14?'14 und älter':n+' Jahre'])},
 {k:'players',t:'Wie viele Personen spielen meistens mit?',h:'Eltern und Geschwister mitzählen.',o:[['Allein','solo'],['Zu zweit'],['3–4'],['5 oder mehr','große Runde']]},
@@ -171,6 +180,12 @@ window.claude?.hot?.snapshot?.(()=>({st,L}));
 const save=()=>{try{localStorage.setItem('bg-gift2',JSON.stringify({L,st}))}catch(e){}};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function footRender(T_){const F=$('#foot');if(!F)return;F.textContent='';if(!G.length)return;
+  const nf=n=>n.toLocaleString(L==='ru'?'ru-RU':'de-DE'),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+  const m=G.filter(g=>g.shop).length,s=G.filter(g=>!g.shop&&g.sdj).length,b=G.length-m-s;
+  F.append(el('h3','',T_.fh));const row=el('div','stats');
+  [[G.length,T_.ft,'all'],[m,f(T_.fm,{d:UPD.split('-').reverse().join('.')}),''],[s,T_.fs,''],[b,T_.fb,'']].forEach(([n,t,c])=>{const d=el('div','stat'+(c?' '+c:''));d.append(el('b','',nf(n)),el('span','',t));row.append(d)});
+  F.append(row,el('p','fnote',T_.fn))}
 const f=(s,o)=>s.replace(/\{(\w+)\}/g,(_,k)=>o[k]);
 const t=()=>T[L];
 const grpOf=a=>a<=5?0:a<=8?1:a<=12?2:3;
@@ -256,7 +271,7 @@ function render(focus){
   document.documentElement.lang=L;
   document.title=L==='ru'?'Подбор настольной игры':'Brettspiel-Finder';
   $('#title').textContent=T_.title;$('#brand').textContent=T_.brand;$('#track').innerHTML=trackHTML();$('#lead').textContent=f(T_.lead,{n:G.length?G.length.toLocaleString(L):'2000'});$('#sumh').textContent=T_.sumh;
-  $('#foot').textContent=f(T_.foot,{n:G.length,k:G.filter(g=>g.k).length,s:G.filter(g=>g.sdj).length,m:G.filter(g=>g.shop).length,d:UPD.split('-').reverse().join('.')});
+  footRender(T_);
   $('#l-ru').setAttribute('aria-pressed',L==='ru');$('#l-de').setAttribute('aria-pressed',L==='de');
   $('#sum').innerHTML=sumHTML();
   document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const i=+b.dataset.s;if(i<st.step||st.step>=Q.length&&i<Q.length){st.step=i;go()}});
